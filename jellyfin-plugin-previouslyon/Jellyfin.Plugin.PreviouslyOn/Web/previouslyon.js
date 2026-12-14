@@ -98,7 +98,11 @@
         block.className = 'previouslyOnBlock';
         block.setAttribute('data-id', id);
         block.style.margin = '0 0 1.2em 0';
+        block.style.padding = '0.8em 1em';
         block.style.color = '#8a8a8a';
+        block.style.background = 'rgba(255,255,255,0.04)';
+        block.style.border = '1px solid rgba(255,255,255,0.08)';
+        block.style.borderRadius = '0.6em';
 
         var header = document.createElement('div');
         header.style.fontWeight = '600';
