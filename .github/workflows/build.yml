@@ -1,0 +1,69 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  OWNER: raultapia
+  CATEGORY: General
+  TARGET_ABI: 10.11.0.0
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '9.0.x'
+
+      - name: Build plugins
+        run: |
+          field() { sed -n "s/^$2:[[:space:]]*\"\{0,1\}\([^\"]*\)\"\{0,1\}[[:space:]]*$/\1/p" "$1"; }
+          block() { awk -v k="$2:" '$1==k{f=1;next} f&&/^[^[:space:]]/{exit} f{sub(/^[[:space:]]+/,"");printf "%s%s",(n++?" ":""),$0}' "$1"; }
+
+          for dir in jellyfin-plugin-*; do
+            yaml="$dir/build.yaml"
+            csproj="$(ls "$dir"/*/*.csproj)"
+            plugin="$(ls "$dir"/*/Plugin.cs)"
+            name="$(grep -oP 'Name => "\K[^"]+' "$plugin")"
+            guid="$(grep -oP 'Guid\.Parse\("\K[0-9a-f-]+' "$plugin")"
+            version="$(grep -oP '<Version>\K[^<]+' "$csproj")"
+            out="dist/${name// /}_${version}"
+
+            dotnet publish "$csproj" -c Release -o "$dir/bin/publish" --nologo
+            mkdir -p "$out"
+            cp "$dir"/bin/publish/Jellyfin.Plugin.*.dll "$out/"
+
+            cat > "$out/meta.json" <<JSON
+          {
+            "category": "$CATEGORY",
+            "description": "$(block "$yaml" description)",
+            "guid": "$guid",
+            "name": "$name",
+            "overview": "$(field "$yaml" overview)",
+            "owner": "$OWNER",
+            "targetAbi": "$TARGET_ABI",
+            "timestamp": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
+            "version": "$version",
+            "status": "Active",
+            "autoUpdate": false,
+            "assemblies": []
+          }
+          JSON
+          done
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd dist
+          for d in */; do d="${d%/}"; zip -qr "${d%_*}.zip" "$d"; done
+          gh release delete latest --cleanup-tag --yes || true
+          gh release create latest *.zip --title "Latest build" --notes "Built from ${GITHUB_SHA::7}" --target "$GITHUB_SHA" --latest

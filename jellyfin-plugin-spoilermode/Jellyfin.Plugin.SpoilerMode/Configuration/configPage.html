@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>SpoilerMode</title>
+</head>
+<body>
+    <div id="SpoilerModeConfigPage" data-role="page" class="page type-interior pluginConfigurationPage" data-require="emby-input,emby-button,emby-checkbox">
+        <div data-role="content">
+            <div class="content-primary">
+                <h2>SpoilerMode</h2>
+                <p>Blurs information about the episodes you have not watched yet, on the episode page and in the episode lists of series and seasons. Each user sees their own unwatched episodes blurred.</p>
+                <form id="SpoilerModeConfigForm">
+                    <div class="checkboxContainer">
+                        <label class="emby-checkbox-label">
+                            <input id="Enabled" type="checkbox" is="emby-checkbox" />
+                            <span>Enabled</span>
+                        </label>
+                    </div>
+                    <div class="checkboxContainer">
+                        <label class="emby-checkbox-label">
+                            <input id="BlurImages" type="checkbox" is="emby-checkbox" />
+                            <span>Blur thumbnails</span>
+                        </label>
+                    </div>
+                    <div class="checkboxContainer">
+                        <label class="emby-checkbox-label">
+                            <input id="BlurOverview" type="checkbox" is="emby-checkbox" />
+                            <span>Blur the overview</span>
+                        </label>
+                    </div>
+                    <div class="checkboxContainer">
+                        <label class="emby-checkbox-label">
+                            <input id="BlurTitles" type="checkbox" is="emby-checkbox" />
+                            <span>Also blur the title</span>
+                        </label>
+                    </div>
+                    <div class="checkboxContainer checkboxContainer-withDescription">
+                        <label class="emby-checkbox-label">
+                            <input id="RevealOnClick" type="checkbox" is="emby-checkbox" />
+                            <span>Reveal the overview when clicked</span>
+                        </label>
+                        <div class="fieldDescription checkboxFieldDescription">Only on the episode page.</div>
+                    </div>
+                    <div>
+                        <button is="emby-button" type="submit" class="raised button-submit block emby-button">
+                            <span>Save</span>
+                        </button>
+                    </div>
+                    <p class="fieldDescription">Changes apply after reloading the web client (on a TV, close and reopen the Jellyfin app).</p>
+                </form>
+            </div>
+        </div>
+        <script type="text/javascript">
+            (function () {
+                var pluginId = 'cd90216d-b00c-4d6a-8572-425df3dc6d62';
+                var keys = ['Enabled', 'BlurImages', 'BlurOverview', 'BlurTitles', 'RevealOnClick'];
+
+                document.querySelector('#SpoilerModeConfigPage').addEventListener('pageshow', function () {
+                    Dashboard.showLoadingMsg();
+                    ApiClient.getPluginConfiguration(pluginId).then(function (config) {
+                        keys.forEach(function (k) { document.querySelector('#' + k).checked = !!config[k]; });
+                        Dashboard.hideLoadingMsg();
+                    });
+                });
+
+                document.querySelector('#SpoilerModeConfigForm').addEventListener('submit', function (e) {
+                    e.preventDefault();
+                    Dashboard.showLoadingMsg();
+                    ApiClient.getPluginConfiguration(pluginId).then(function (config) {
+                        keys.forEach(function (k) { config[k] = document.querySelector('#' + k).checked; });
+                        ApiClient.updatePluginConfiguration(pluginId, config).then(function (result) {
+                            Dashboard.processPluginConfigurationUpdateResult(result);
+                        });
+                    });
+                    return false;
+                });
+            })();
+        </script>
+    </div>
+</body>
+</html>

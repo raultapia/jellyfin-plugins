@@ -1,0 +1,3 @@
+overview: "Blurs information about unwatched episodes"
+description: >
+  Blurs the thumbnail, overview and optionally the title of unwatched episodes, on the episode page and in episode lists.

@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Previously On</title>
+</head>
+<body>
+    <div id="PreviouslyOnConfigPage" data-role="page" class="page type-interior pluginConfigurationPage" data-require="emby-input,emby-button,emby-checkbox">
+        <div data-role="content">
+            <div class="content-primary">
+                <h2>Previously On</h2>
+                <p>Shows the title and summary of the previous episode on each episode page, above the overview. It does not modify metadata and does not appear in episode lists.</p>
+                <form id="PreviouslyOnConfigForm">
+                    <div class="checkboxContainer checkboxContainer-withDescription">
+                        <label class="emby-checkbox-label">
+                            <input id="Enabled" type="checkbox" is="emby-checkbox" />
+                            <span>Enabled</span>
+                        </label>
+                        <div class="fieldDescription checkboxFieldDescription">When disabled, the block is no longer shown (reload the web client or restart the TV app).</div>
+                    </div>
+
+                    <div class="inputContainer">
+                        <label class="inputLabel inputLabelUnfocused" for="HeaderFormat">Header format</label>
+                        <input id="HeaderFormat" type="text" is="emby-input" />
+                        <div class="fieldDescription">Variables: {code} (S01E03), {season}, {episode}, {title}</div>
+                    </div>
+
+                    <div class="checkboxContainer">
+                        <label class="emby-checkbox-label">
+                            <input id="IncludeSummary" type="checkbox" is="emby-checkbox" />
+                            <span>Include the summary of the previous episode</span>
+                        </label>
+                    </div>
+
+                    <div class="inputContainer">
+                        <label class="inputLabel inputLabelUnfocused" for="MaxSummaryLength">Maximum summary length (0 = no limit)</label>
+                        <input id="MaxSummaryLength" type="number" min="0" is="emby-input" />
+                    </div>
+
+                    <div class="checkboxContainer">
+                        <label class="emby-checkbox-label">
+                            <input id="CrossSeasons" type="checkbox" is="emby-checkbox" />
+                            <span>The first episode of each season shows the last episode of the previous season</span>
+                        </label>
+                    </div>
+
+                    <div class="checkboxContainer">
+                        <label class="emby-checkbox-label">
+                            <input id="IncludeSpecials" type="checkbox" is="emby-checkbox" />
+                            <span>Include specials (season 0)</span>
+                        </label>
+                    </div>
+
+                    <div class="checkboxContainer">
+                        <label class="emby-checkbox-label">
+                            <input id="UseMissingEpisodes" type="checkbox" is="emby-checkbox" />
+                            <span>Use missing episodes (no file) as the previous episode</span>
+                        </label>
+                    </div>
+
+                    <div>
+                        <button is="emby-button" type="submit" class="raised button-submit block emby-button">
+                            <span>Save</span>
+                        </button>
+                    </div>
+                    <p class="fieldDescription">Changes apply after reloading the web client (on a TV, close and reopen the Jellyfin app).</p>
+                </form>
+            </div>
+        </div>
+        <script type="text/javascript">
+            (function () {
+                var pluginId = '84cb4b95-80d3-4bc8-8468-45dd210e8c12';
+                var checks = ['Enabled', 'IncludeSummary', 'CrossSeasons', 'IncludeSpecials', 'UseMissingEpisodes'];
+
+                document.querySelector('#PreviouslyOnConfigPage').addEventListener('pageshow', function () {
+                    Dashboard.showLoadingMsg();
+                    ApiClient.getPluginConfiguration(pluginId).then(function (config) {
+                        checks.forEach(function (k) { document.querySelector('#' + k).checked = !!config[k]; });
+                        var header = config.HeaderFormat || '';
+                        document.querySelector('#HeaderFormat').value = header;
+                        document.querySelector('#MaxSummaryLength').value = config.MaxSummaryLength;
+                        Dashboard.hideLoadingMsg();
+                    });
+                });
+
+                document.querySelector('#PreviouslyOnConfigForm').addEventListener('submit', function (e) {
+                    e.preventDefault();
+                    Dashboard.showLoadingMsg();
+                    ApiClient.getPluginConfiguration(pluginId).then(function (config) {
+                        checks.forEach(function (k) { config[k] = document.querySelector('#' + k).checked; });
+                        config.HeaderFormat = document.querySelector('#HeaderFormat').value;
+                        config.MaxSummaryLength = parseInt(document.querySelector('#MaxSummaryLength').value, 10) || 0;
+                        ApiClient.updatePluginConfiguration(pluginId, config).then(function (result) {
+                            Dashboard.processPluginConfigurationUpdateResult(result);
+                        });
+                    });
+                    return false;
+                });
+            })();
+        </script>
+    </div>
+</body>
+</html>

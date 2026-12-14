@@ -1,0 +1,3 @@
+overview: "Technical playback information overlay"
+description: >
+  Shows the file format, codecs, resolution, HDR, audio, subtitles and play method while playing.
