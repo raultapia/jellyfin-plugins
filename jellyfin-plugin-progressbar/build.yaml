@@ -1,0 +1,3 @@
+overview: "Shows a series progress bar on each episode page"
+description: >
+  Shows a progress bar of the whole series on each episode page, split by season, with watched episodes and the current episode highlighted.
