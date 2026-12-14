@@ -11,13 +11,9 @@
         return;
     }
 
-    var START_MS = (cfg.ShowOnStartSeconds == null ? 10 : cfg.ShowOnStartSeconds) * 1000;
     var POLL_MS = 5000;
 
     var panel = null;
-    var signature = null;
-    var visibleUntil = 0;
-    var pinned = false;
     var lastPoll = 0;
     var polling = false;
     var lastSession = null;
@@ -355,11 +351,6 @@
             }
             if (!session) { polling = false; return; }
 
-            var ps = session.PlayState || {};
-            var tr = session.TranscodingInfo || {};
-            var sig = [session.NowPlayingItem.Id, ps.MediaSourceId, ps.AudioStreamIndex, ps.SubtitleStreamIndex,
-                ps.PlayMethod, tr.VideoCodec, tr.AudioCodec].join('|');
-
             var itemPromise = (lastItem && lastItem.Id === session.NowPlayingItem.Id)
                 ? Promise.resolve(lastItem)
                 : api.getItem(api.getCurrentUserId(), session.NowPlayingItem.Id);
@@ -368,12 +359,6 @@
                 polling = false;
                 lastItem = item;
                 lastSession = session;
-                if (sig !== signature) {
-                    var first = signature === null || signature.split('|')[0] !== session.NowPlayingItem.Id;
-                    signature = sig;
-                    if (START_MS > 0) visibleUntil = new Date().getTime() + START_MS;
-                    else if (!first) visibleUntil = new Date().getTime() + 5000;
-                }
                 render(build(session, item));
                 update();
             });
@@ -386,32 +371,16 @@
         var page = videoPage();
         if (!page) {
             if (panel) panel.style.display = 'none';
-            signature = null;
             lastItem = null;
-            pinned = false;
+            lastSession = null;
             return;
         }
 
         if (new Date().getTime() - lastPoll > POLL_MS) poll();
         if (!panel || !lastSession) return;
 
-        var show = cfg.AlwaysVisible || pinned
-            || new Date().getTime() < visibleUntil
-            || (cfg.ShowWithControls !== false && controlsVisible(page));
-        panel.style.display = show ? 'block' : 'none';
+        panel.style.display = controlsVisible(page) ? 'block' : 'none';
     }
-
-    document.addEventListener('keydown', function (e) {
-        if (!videoPage()) return;
-        var tag = (e.target && e.target.tagName) || '';
-        if (tag === 'INPUT' || tag === 'TEXTAREA') return;
-        var key = e.keyCode || e.which;
-        if (key === 73 || key === 457) {
-            pinned = !pinned;
-            visibleUntil = 0;
-            update();
-        }
-    }, true);
 
     setInterval(update, 500);
 })();

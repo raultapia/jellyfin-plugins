@@ -9,28 +9,12 @@
         <div data-role="content">
             <div class="content-primary">
                 <h2>PlaybackInfo</h2>
-                <p>Shows a panel with the file format, codecs, resolution, HDR, audio, subtitles and whether playback is direct or transcoded. During playback, the <b>I</b> key (or the <b>INFO</b> button on the remote) pins or hides it.</p>
+                <p>Shows a panel with the file format, codecs, resolution, HDR, audio, subtitles and whether playback is direct or transcoded. It is shown only while the player controls are on screen.</p>
                 <form id="PlaybackInfoConfigForm">
                     <div class="checkboxContainer">
                         <label class="emby-checkbox-label">
                             <input id="Enabled" type="checkbox" is="emby-checkbox" />
                             <span>Enabled</span>
-                        </label>
-                    </div>
-                    <div class="inputContainer">
-                        <label class="inputLabel inputLabelUnfocused" for="ShowOnStartSeconds">Seconds to show it when playback starts (0 = do not show)</label>
-                        <input id="ShowOnStartSeconds" type="number" min="0" is="emby-input" />
-                    </div>
-                    <div class="checkboxContainer">
-                        <label class="emby-checkbox-label">
-                            <input id="ShowWithControls" type="checkbox" is="emby-checkbox" />
-                            <span>Show while the player controls are visible</span>
-                        </label>
-                    </div>
-                    <div class="checkboxContainer">
-                        <label class="emby-checkbox-label">
-                            <input id="AlwaysVisible" type="checkbox" is="emby-checkbox" />
-                            <span>Always show</span>
                         </label>
                     </div>
                     <div class="checkboxContainer">
@@ -58,13 +42,12 @@
         <script type="text/javascript">
             (function () {
                 var pluginId = '0c39de17-74ef-4492-aed6-81f3ef7fea73';
-                var checks = ['Enabled', 'ShowWithControls', 'AlwaysVisible', 'ShowFileName'];
+                var checks = ['Enabled', 'ShowFileName'];
 
                 document.querySelector('#PlaybackInfoConfigPage').addEventListener('pageshow', function () {
                     Dashboard.showLoadingMsg();
                     ApiClient.getPluginConfiguration(pluginId).then(function (config) {
                         checks.forEach(function (k) { document.querySelector('#' + k).checked = !!config[k]; });
-                        document.querySelector('#ShowOnStartSeconds').value = config.ShowOnStartSeconds;
                         document.querySelector('#Position').value = config.Position || 'TopLeft';
                         Dashboard.hideLoadingMsg();
                     });
@@ -75,7 +58,6 @@
                     Dashboard.showLoadingMsg();
                     ApiClient.getPluginConfiguration(pluginId).then(function (config) {
                         checks.forEach(function (k) { config[k] = document.querySelector('#' + k).checked; });
-                        config.ShowOnStartSeconds = parseInt(document.querySelector('#ShowOnStartSeconds').value, 10) || 0;
                         config.Position = document.querySelector('#Position').value;
                         ApiClient.updatePluginConfiguration(pluginId, config).then(function (result) {
                             Dashboard.processPluginConfigurationUpdateResult(result);

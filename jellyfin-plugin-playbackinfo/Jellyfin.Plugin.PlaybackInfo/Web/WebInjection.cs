@@ -113,9 +113,6 @@ public class WebInjectionMiddleware
         var settings = new
         {
             Enabled = config?.Enabled ?? false,
-            ShowOnStartSeconds = config?.ShowOnStartSeconds ?? 10,
-            ShowWithControls = config?.ShowWithControls ?? true,
-            AlwaysVisible = config?.AlwaysVisible ?? false,
             ShowFileName = config?.ShowFileName ?? false,
             Position = config?.Position ?? "TopLeft"
         };
